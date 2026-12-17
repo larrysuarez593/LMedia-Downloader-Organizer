@@ -1,0 +1,12 @@
+av
+imageio-ffmpeg
+syncedlyrics
+musicbrainzngs
+mutagen
+plyer
+pillow
+ttkbootstrap
+tkinterdnd2
+pystray
+psutil
+yt-dlp

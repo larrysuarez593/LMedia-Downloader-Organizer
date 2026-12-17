@@ -1,0 +1,24 @@
+Centro de Medios
+
+Requisitos
+- Python 3.10 o posterior.
+- En Ubuntu/Debian: sudo apt install python3-venv python3-tk ffmpeg
+- En Windows: instala Python 3 desde python.org y activa la opción para agregarlo al PATH.
+
+Linux
+1. Instala los requisitos del sistema indicados arriba.
+2. Extrae todos los archivos en una carpeta.
+3. Ejecuta Iniciar-CentroDeMedios-Linux.sh. Si hace falta, permite su ejecución con:
+   chmod +x Iniciar-CentroDeMedios-Linux.sh
+La primera ejecución crea .venv e instala los paquetes de requirements.txt.
+
+Windows
+1. Instala Python 3 desde python.org con el lanzador py y la opción para agregar Python al PATH.
+2. Extrae todos los archivos en una carpeta.
+3. Ejecuta Iniciar-CentroDeMedios-Windows.bat.
+La primera ejecución crea .venv e instala los paquetes de requirements.txt.
+
+Notas
+- Se necesita conexión a Internet durante la primera instalación.
+- yt-dlp se ejecuta desde el entorno local de la aplicación.
+- En Linux la aplicación ajusta la fecha de modificación del archivo; Windows permite ajustar también la fecha de creación.

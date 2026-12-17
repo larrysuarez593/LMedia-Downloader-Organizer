@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.aws/
+.codex/
+.agents/
+*.log
+.lmedia_downloaders_*
+build/
+dist/
+*.spec
