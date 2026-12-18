@@ -10,3 +10,4 @@ __pycache__/
 build/
 dist/
 *.spec
+centro_de_medios_tkinter_backup.py

@@ -14,6 +14,7 @@ import csv
 import warnings
 import ctypes
 import datetime
+from platform_support import detectar_modo_windows, abrir_con_aplicacion_sistema, ruta_recurso
 
 APP_VERSION = "1.0.0"
 
@@ -70,43 +71,6 @@ socket.setdefaulttimeout(15)
 EXTENSIONES_CONVERTIBLES = ('.mp4', '.mkv', '.webm', '.avi', '.mov')
 CODECS_AUDIO_COMPATIBLES = {'aac', 'mp3'}
 EXTENSIONES_AUDIO_CONVERTIBLES = ('.wav', '.ogg', '.m4a', '.flac', '.aac', '.wma', '.opus')
-
-def detectar_modo_windows():
-    """Detecta el tema del sistema en Windows o GNOME; oscuro como alternativa."""
-    if os.name == "nt":
-        try:
-            import winreg
-            clave = winreg.OpenKey(
-                winreg.HKEY_CURRENT_USER,
-                r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
-            )
-            valor, _ = winreg.QueryValueEx(clave, "AppsUseLightTheme")
-            winreg.CloseKey(clave)
-            return "claro" if valor else "oscuro"
-        except Exception:
-            return "oscuro"
-    try:
-        resultado = subprocess.run(
-            ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"],
-            capture_output=True, text=True, timeout=2
-        )
-        return "claro" if "prefer-light" in resultado.stdout else "oscuro"
-    except Exception:
-        return "oscuro"
-
-
-def abrir_con_aplicacion_sistema(ruta):
-    """Abre un archivo o carpeta con la aplicación predeterminada del sistema."""
-    if os.name == "nt":
-        os.startfile(ruta)
-    else:
-        subprocess.Popen(["xdg-open", os.path.abspath(ruta)],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-
-def ruta_recurso(rel_path):
-    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
-    return os.path.join(base, rel_path)
 
 CARPETA_VIDEOS = os.path.join(os.path.expanduser("~"), "Videos")
 ARCHIVO_HISTORIAL = os.path.join(os.path.expanduser("~"), ".lmedia_downloaders_historial.json")
