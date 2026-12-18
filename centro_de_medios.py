@@ -14,6 +14,7 @@ import csv
 import warnings
 import ctypes
 import datetime
+from services.history_store import cargar_historial, guardar_historial
 from config.preferences import cargar_preferencias, guardar_preferencias
 from config.paths import CARPETA_VIDEOS, ARCHIVO_HISTORIAL, ARCHIVO_CONFIG, ARCHIVO_LOG
 from platform_support import detectar_modo_windows, abrir_con_aplicacion_sistema, ruta_recurso
@@ -2799,8 +2800,7 @@ class DescargadorApp:
     def _cargar_historial_guardado(self):
         if os.path.exists(ARCHIVO_HISTORIAL):
             try:
-                with open(ARCHIVO_HISTORIAL, "r", encoding="utf-8") as archivo:
-                    registros = json.load(archivo)
+                registros = cargar_historial()
                 for registro in registros:
                     if "id" not in registro:
                         registro["id"] = uuid.uuid4().hex
@@ -2943,8 +2943,7 @@ class DescargadorApp:
 
     def _sincronizar_historial_en_disco(self):
         try:
-            with open(ARCHIVO_HISTORIAL, "w", encoding="utf-8") as archivo:
-                json.dump(self.historial_completo, archivo, ensure_ascii=False, indent=2)
+            guardar_historial(self.historial_completo)
         except Exception as e:
             registrar_error("sincronizar_historial", e)
 
