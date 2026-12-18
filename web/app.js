@@ -20,10 +20,29 @@ el('download-form').addEventListener('submit', async event => {
 });
 el('browse').onclick = async () => { const folder = await api.elegir_carpeta(); if (folder) el('folder').value = folder; };
 el('cancel').onclick = () => api.cancelar();
-el('downloads').onclick = () => { el('download-page').hidden = false; el('history-page').hidden = true; };
+function page(id) { for (const name of ['download-page', 'history-page', 'organizer-page']) el(name).hidden = name !== id; }
+el('downloads').onclick = () => page('download-page');
 el('history').onclick = async () => {
   const records = await api.historial();
   el('records').replaceChildren(...records.map(r => { const li = document.createElement('li'); li.textContent = `${r.fecha || ''} · ${r.tipo || ''} · ${r.titulo || ''}`; return li; }));
-  el('download-page').hidden = true; el('history-page').hidden = false;
+  page('history-page');
 };
-el('organizer').onclick = () => api.abrir_organizador();
+el('organizer').onclick = () => page('organizer-page');
+el('legacy').onclick = () => api.abrir_organizador();
+el('org-browse').onclick = async () => { const folder = await api.elegir_carpeta(); if (folder) el('org-folder').value = folder; };
+el('organizer-form').onsubmit = async event => {
+  event.preventDefault();
+  try { await api.iniciar_organizacion(el('org-folder').value, el('org-phase').value); }
+  catch (error) { el('org-message').textContent = String(error); }
+};
+el('org-cancel').onclick = () => api.cancelar_organizacion();
+setInterval(async () => {
+  if (!api) return;
+  try {
+    const state = await api.estado_organizacion();
+    el('org-progress').value = state.progreso;
+    el('org-message').textContent = state.mensaje;
+    el('org-start').disabled = state.activo;
+    el('org-cancel').disabled = !state.activo;
+  } catch (error) { el('org-message').textContent = String(error); }
+}, 900);

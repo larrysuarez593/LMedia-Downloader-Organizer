@@ -9,6 +9,7 @@ import webview
 from config.paths import CARPETA_VIDEOS
 from services.history_store import cargar_historial
 from services.web_downloads import DescargasWeb
+from services.web_organizer import OrganizadorWeb
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -16,6 +17,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 class API:
     def __init__(self):
         self.descargas = DescargasWeb()
+        self.organizador = OrganizadorWeb()
         self.ventana = None
 
     def destino(self):
@@ -39,6 +41,15 @@ class API:
             return cargar_historial()
         except FileNotFoundError:
             return []
+
+    def iniciar_organizacion(self, carpeta, fase):
+        return self.organizador.iniciar(carpeta, fase)
+
+    def estado_organizacion(self):
+        return self.organizador.estado()
+
+    def cancelar_organizacion(self):
+        return self.organizador.cancelar()
 
     def abrir_organizador(self):
         subprocess.Popen([sys.executable, os.path.join(BASE, "centro_de_medios.py")])

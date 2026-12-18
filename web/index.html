@@ -2,12 +2,17 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LMedia</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<aside><h1>LMedia</h1><p>Downloader Organizer</p><nav><button id="downloads">Descargas</button><button id="history">Historial</button><button id="organizer">Abrir organizador</button></nav></aside>
+<aside><h1>LMedia</h1><p>Downloader Organizer</p><nav><button id="downloads">Descargas</button><button id="history">Historial</button><button id="organizer">Organizador</button></nav></aside>
 <main><section id="download-page"><h2>Descargas</h2><p>Descarga video o audio desde un enlace.</p>
 <form id="download-form"><label for="url">Enlace</label><input id="url" type="url" placeholder="https://" required>
 <label for="type">Formato</label><select id="type"><option value="video">Video</option><option value="audio">Audio MP3</option></select>
 <label for="folder">Carpeta de destino</label><div class="row"><input id="folder" required><button type="button" id="browse">Elegir</button></div>
 <div class="row"><button type="submit" id="start">Descargar</button><button type="button" id="cancel" disabled>Cancelar</button></div></form>
 <div class="status"><strong>Progreso</strong><progress id="progress" max="100" value="0"></progress><p id="message" role="status">Listo</p></div></section>
-<section id="history-page" hidden><h2>Historial</h2><ul id="records"></ul></section></main>
+<section id="history-page" hidden><h2>Historial</h2><ul id="records"></ul></section><section id="organizer-page" hidden><h2>Organizador</h2><p>Los resultados se guardan en una subcarpeta de destino.</p>
+<form id="organizer-form"><label for="org-folder">Carpeta de medios</label><div class="row"><input id="org-folder" required><button type="button" id="org-browse">Elegir</button></div>
+<label for="org-phase">Operación</label><select id="org-phase"><option value="reparar">Reparar audio de video</option><option value="normalizar">Normalizar audio</option><option value="convertir">Convertir a MP4 o MP3</option></select>
+<div class="row"><button id="org-start">Iniciar</button><button type="button" id="org-cancel" disabled>Cancelar</button></div></form>
+<div class="status"><progress id="org-progress" max="100" value="0"></progress><p id="org-message" role="status">Listo</p></div>
+<button id="legacy">Abrir herramientas originales</button></section></main>
 <script src="app.js"></script></body></html>
