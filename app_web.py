@@ -134,7 +134,7 @@ class API:
     def actualizar_ytdlp(self):
         if getattr(sys, 'frozen', False):
             raise RuntimeError('Actualiza la aplicación para obtener una versión nueva de yt-dlp.')
-        resultado = subprocess.run([sys.executable, '-m', 'pip', 'install', '--upgrade', 'yt-dlp'],
+        resultado = subprocess.run([sys.executable, '-m', 'pip', 'install', '--upgrade', 'yt-dlp[default]'],
                                    capture_output=True, text=True, timeout=180)
         if resultado.returncode:
             raise RuntimeError(resultado.stderr or 'No se pudo actualizar yt-dlp.')

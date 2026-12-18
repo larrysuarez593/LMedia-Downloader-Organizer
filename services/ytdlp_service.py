@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -11,6 +12,8 @@ import sys
 # Usa yt-dlp del mismo entorno Python en ambos sistemas.
 YTDLP_CMD = ([sys.executable, "--yt-dlp"] if getattr(sys, "frozen", False)
              else [sys.executable, "-m", "yt_dlp"])
+if shutil.which('node'):
+    YTDLP_CMD += ['--js-runtimes', 'node']
 
 _FLAGS_SIN_VENTANA = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 

@@ -9,6 +9,6 @@ ttkbootstrap
 tkinterdnd2
 pystray
 psutil
-yt-dlp
+yt-dlp[default]
 
 pywebview

@@ -2535,7 +2535,7 @@ class DescargadorApp:
 
         try:
             comando_actualizacion = (
-                [sys.executable, "-m", "pip", "install", "--upgrade", "yt-dlp"]
+                [sys.executable, "-m", "pip", "install", "--upgrade", "yt-dlp[default]"]
                 if os.name != "nt" else YTDLP_CMD + ["-U"]
             )
             resultado = subprocess.run(
