@@ -34,3 +34,11 @@ Larry Suárez
 ## Validación
 
 Con las dependencias instaladas, ejecuta `python scripts/validate.py` y `node --check web/app.js`. La validación local usa archivos temporales y un servidor local. El flujo **Validate desktop services** ejecuta estas comprobaciones en Windows y Linux cuando se suben cambios a GitHub.
+
+## Distribuciones
+
+El flujo **Build desktop packages** genera artefactos después de una validación correcta de la rama `main`. También se puede iniciar desde Actions. Windows recibe un ZIP con `LMedia.exe` y su carpeta de dependencias. Linux recibe un `.tar.gz` y un `.deb` para Debian/Ubuntu con GTK y WebKitGTK.
+
+Para compilar localmente en cada sistema, instala `requirements-build.txt` y ejecuta `python build_app.py`. Los paquetes aparecen en `dist/packages/`. En Linux se necesitan PyGObject, GTK, WebKitGTK y `dpkg-deb` disponibles durante la compilación. En Windows se necesita WebView2 Runtime para ejecutar la aplicación.
+
+Los artefactos de Actions se descargan desde la ejecución correspondiente. Para YouTube se requiere Deno o Node.js compatible en el equipo de destino.
