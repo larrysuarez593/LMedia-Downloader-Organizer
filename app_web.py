@@ -7,6 +7,7 @@ import sys
 import webview
 
 from config.paths import CARPETA_VIDEOS
+from config.preferences import cargar_preferencias, guardar_preferencias
 from services.history_store import cargar_historial
 from services.web_downloads import DescargasWeb
 from services.web_organizer import OrganizadorWeb
@@ -20,8 +21,27 @@ class API:
         self.organizador = OrganizadorWeb()
         self.ventana = None
 
+    def preferencias(self):
+        try:
+            datos = cargar_preferencias()
+        except FileNotFoundError:
+            datos = {}
+        return {"carpeta_destino": datos.get("carpeta_destino", CARPETA_VIDEOS),
+                "tema_web": datos.get("tema_web", "oscuro")}
+
+    def guardar_ajustes(self, carpeta, tema):
+        if not carpeta or tema not in ("oscuro", "claro"):
+            raise ValueError("Preferencias inválidas.")
+        try:
+            datos = cargar_preferencias()
+        except FileNotFoundError:
+            datos = {}
+        datos.update(carpeta_destino=carpeta, tema_web=tema)
+        guardar_preferencias(datos)
+        return self.preferencias()
+
     def destino(self):
-        return CARPETA_VIDEOS
+        return self.preferencias()["carpeta_destino"]
 
     def elegir_carpeta(self):
         resultado = self.ventana.create_file_dialog(webview.FOLDER_DIALOG)

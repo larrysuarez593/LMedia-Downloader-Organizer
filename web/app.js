@@ -2,7 +2,11 @@ const el = id => document.getElementById(id);
 let api;
 window.addEventListener('pywebviewready', async () => {
   api = window.pywebview.api;
-  el('folder').value = await api.destino();
+  const prefs = await api.preferencias();
+  el('folder').value = prefs.carpeta_destino;
+  el('default-folder').value = prefs.carpeta_destino;
+  el('theme').value = prefs.tema_web;
+  document.documentElement.dataset.theme = prefs.tema_web;
   setInterval(async () => {
     try {
       const s = await api.estado();
@@ -20,7 +24,7 @@ el('download-form').addEventListener('submit', async event => {
 });
 el('browse').onclick = async () => { const folder = await api.elegir_carpeta(); if (folder) el('folder').value = folder; };
 el('cancel').onclick = () => api.cancelar();
-function page(id) { for (const name of ['download-page', 'history-page', 'organizer-page']) el(name).hidden = name !== id; }
+function page(id) { for (const name of ['download-page', 'history-page', 'organizer-page', 'settings-page']) el(name).hidden = name !== id; }
 el('downloads').onclick = () => page('download-page');
 el('history').onclick = async () => {
   const records = await api.historial();
@@ -46,3 +50,15 @@ setInterval(async () => {
     el('org-cancel').disabled = !state.activo;
   } catch (error) { el('org-message').textContent = String(error); }
 }, 900);
+
+el('settings').onclick = () => page('settings-page');
+el('settings-browse').onclick = async () => { const folder = await api.elegir_carpeta(); if (folder) el('default-folder').value = folder; };
+el('settings-form').onsubmit = async event => {
+  event.preventDefault();
+  try {
+    const prefs = await api.guardar_ajustes(el('default-folder').value, el('theme').value);
+    el('folder').value = prefs.carpeta_destino;
+    document.documentElement.dataset.theme = prefs.tema_web;
+    el('settings-message').textContent = 'Preferencias guardadas';
+  } catch (error) { el('settings-message').textContent = String(error); }
+};

@@ -2,7 +2,7 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LMedia</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<aside><h1>LMedia</h1><p>Downloader Organizer</p><nav><button id="downloads">Descargas</button><button id="history">Historial</button><button id="organizer">Organizador</button></nav></aside>
+<aside><h1>LMedia</h1><p>Downloader Organizer</p><nav><button id="downloads">Descargas</button><button id="history">Historial</button><button id="organizer">Organizador</button><button id="settings">Ajustes</button></nav></aside>
 <main><section id="download-page"><h2>Descargas</h2><p>Descarga video o audio desde un enlace.</p>
 <form id="download-form"><label for="url">Enlace</label><input id="url" type="url" placeholder="https://" required>
 <label for="type">Formato</label><select id="type"><option value="video">Video</option><option value="audio">Audio MP3</option></select>
@@ -14,5 +14,8 @@
 <label for="org-phase">Operación</label><select id="org-phase"><option value="reparar">Reparar audio de video</option><option value="normalizar">Normalizar audio</option><option value="convertir">Convertir a MP4 o MP3</option></select>
 <div class="row"><button id="org-start">Iniciar</button><button type="button" id="org-cancel" disabled>Cancelar</button></div></form>
 <div class="status"><progress id="org-progress" max="100" value="0"></progress><p id="org-message" role="status">Listo</p></div>
-<button id="legacy">Abrir herramientas originales</button></section></main>
+<button id="legacy">Abrir herramientas originales</button></section><section id="settings-page" hidden><h2>Ajustes</h2><form id="settings-form">
+<label for="default-folder">Carpeta predeterminada</label><div class="row"><input id="default-folder" required><button type="button" id="settings-browse">Elegir</button></div>
+<label for="theme">Tema</label><select id="theme"><option value="oscuro">Oscuro</option><option value="claro">Claro</option></select>
+<div class="row"><button>Guardar</button></div><p id="settings-message" role="status"></p></form></section></main>
 <script src="app.js"></script></body></html>
