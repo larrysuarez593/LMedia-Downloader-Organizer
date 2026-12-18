@@ -39,7 +39,11 @@ el('organizer-form').onsubmit = async event => {
   try {
     const phase = el('org-phase').value;
     el('metadata-panel').hidden = true;
-    if (['caratulas', 'fechas', 'letras'].includes(phase)) {
+    if (phase === 'subtitulos') {
+      el('org-message').textContent = 'Buscando subtítulos…';
+      const result = await api.buscar_subtitulos(el('org-folder').value);
+      el('org-message').textContent = `Subtítulos: ${result.hechos}. ${result.carpeta} · ${result.errores.join(' · ')}`;
+    } else if (['caratulas', 'fechas', 'letras'].includes(phase)) {
       el('org-message').textContent = 'Procesando archivos…';
       const result = await api.procesar_musica(el('org-folder').value, phase);
       el('org-message').textContent = `Procesados: ${result.hechos}. ${result.carpeta} · ${result.errores.join(' · ')}`;

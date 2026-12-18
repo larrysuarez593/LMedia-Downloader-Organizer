@@ -25,6 +25,7 @@ from services.web_downloads import DescargasWeb
 from services.web_organizer import OrganizadorWeb
 from services.web_metadata import MetadatosWeb
 from services.web_extras import procesar_musica
+from services.web_subtitles import buscar_subtitulos
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -85,6 +86,9 @@ class API:
 
     def cancelar_organizacion(self):
         return self.organizador.cancelar()
+
+    def buscar_subtitulos(self, carpeta):
+        return buscar_subtitulos(carpeta)
 
     def procesar_musica(self, carpeta, operacion):
         return procesar_musica(carpeta, operacion)
