@@ -16,7 +16,15 @@ jobs:
         run: python -m pip install -r requirements-build.txt
       - name: Build
         run: python build_app.py
+      - name: Package Linux
+        if: runner.os == 'Linux'
+        run: python package_linux.py
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        run: python -c "import shutil; shutil.make_archive('dist/LMedia-windows', 'zip', 'dist', 'LMedia')"
       - uses: actions/upload-artifact@v4
         with:
           name: LMedia-${{ matrix.os }}
-          path: dist/LMedia/
+          path: |
+            dist/packages/*
+            dist/LMedia-windows.zip
