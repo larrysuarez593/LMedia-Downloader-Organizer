@@ -36,7 +36,22 @@ el('legacy').onclick = () => api.abrir_organizador();
 el('org-browse').onclick = async () => { const folder = await api.elegir_carpeta(); if (folder) el('org-folder').value = folder; };
 el('organizer-form').onsubmit = async event => {
   event.preventDefault();
-  try { await api.iniciar_organizacion(el('org-folder').value, el('org-phase').value); }
+  try {
+    const phase = el('org-phase').value;
+    el('metadata-panel').hidden = true;
+    if (['pista_genero', 'compositores'].includes(phase)) {
+      el('org-message').textContent = 'Consultando MusicBrainz…';
+      const proposals = await api.consultar_metadatos(el('org-folder').value, phase);
+      el('metadata-list').replaceChildren(...proposals.map(p => {
+        const label = document.createElement('label');
+        const box = document.createElement('input'); box.type = 'checkbox'; box.value = p.id; box.checked = true;
+        label.append(box, document.createTextNode(` ${p.archivo} · ${JSON.stringify(p.cambios)}`));
+        return label;
+      }));
+      el('metadata-panel').hidden = false;
+      el('org-message').textContent = `${proposals.length} propuestas encontradas`;
+    } else await api.iniciar_organizacion(el('org-folder').value, phase);
+  }
   catch (error) { el('org-message').textContent = String(error); }
 };
 el('org-cancel').onclick = () => api.cancelar_organizacion();
@@ -45,7 +60,7 @@ setInterval(async () => {
   try {
     const state = await api.estado_organizacion();
     el('org-progress').value = state.progreso;
-    el('org-message').textContent = state.mensaje;
+    if (state.activo) el('org-message').textContent = state.mensaje;
     el('org-start').disabled = state.activo;
     el('org-cancel').disabled = !state.activo;
   } catch (error) { el('org-message').textContent = String(error); }
@@ -61,4 +76,13 @@ el('settings-form').onsubmit = async event => {
     document.documentElement.dataset.theme = prefs.tema_web;
     el('settings-message').textContent = 'Preferencias guardadas';
   } catch (error) { el('settings-message').textContent = String(error); }
+};
+
+el('metadata-save').onclick = async () => {
+  const ids = [...el('metadata-list').querySelectorAll('input:checked')].map(box => box.value);
+  try {
+    const result = await api.guardar_metadatos(ids);
+    el('metadata-list').replaceChildren();
+    el('org-message').textContent = `Copias guardadas: ${result.guardados}. ${result.errores.join(' · ')}`;
+  } catch (error) { el('org-message').textContent = String(error); }
 };

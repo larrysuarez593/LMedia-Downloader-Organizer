@@ -23,6 +23,7 @@ from config.preferences import cargar_preferencias, guardar_preferencias
 from services.history_store import cargar_historial
 from services.web_downloads import DescargasWeb
 from services.web_organizer import OrganizadorWeb
+from services.web_metadata import MetadatosWeb
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -31,6 +32,7 @@ class API:
     def __init__(self):
         self.descargas = DescargasWeb()
         self.organizador = OrganizadorWeb()
+        self.metadatos = MetadatosWeb()
         self.ventana = None
 
     def preferencias(self):
@@ -82,6 +84,12 @@ class API:
 
     def cancelar_organizacion(self):
         return self.organizador.cancelar()
+
+    def consultar_metadatos(self, carpeta, tipo):
+        return self.metadatos.consultar(carpeta, tipo)
+
+    def guardar_metadatos(self, ids):
+        return self.metadatos.guardar(ids)
 
     def abrir_organizador(self):
         comando = ([sys.executable, "--legacy"] if getattr(sys, "frozen", False)

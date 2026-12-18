@@ -11,9 +11,10 @@
 <div class="status"><strong>Progreso</strong><progress id="progress" max="100" value="0"></progress><p id="message" role="status">Listo</p></div></section>
 <section id="history-page" hidden><h2>Historial</h2><ul id="records"></ul></section><section id="organizer-page" hidden><h2>Organizador</h2><p>Los resultados se guardan en una subcarpeta de destino.</p>
 <form id="organizer-form"><label for="org-folder">Carpeta de medios</label><div class="row"><input id="org-folder" required><button type="button" id="org-browse">Elegir</button></div>
-<label for="org-phase">Operación</label><select id="org-phase"><option value="reparar">Reparar audio de video</option><option value="normalizar">Normalizar audio</option><option value="convertir">Convertir a MP4 o MP3</option></select>
+<label for="org-phase">Operación</label><select id="org-phase"><option value="reparar">Reparar audio de video</option><option value="normalizar">Normalizar audio</option><option value="convertir">Convertir a MP4 o MP3</option><option value="pista_genero">Buscar pista y género</option><option value="compositores">Buscar compositores</option></select>
 <div class="row"><button id="org-start">Iniciar</button><button type="button" id="org-cancel" disabled>Cancelar</button></div></form>
 <div class="status"><progress id="org-progress" max="100" value="0"></progress><p id="org-message" role="status">Listo</p></div>
+<div id="metadata-panel" hidden><h3>Propuestas de etiquetas</h3><p>Selecciona los cambios. Se guardarán copias en LMedia_metadatos.</p><div id="metadata-list"></div><button id="metadata-save">Guardar seleccionados</button></div>
 <button id="legacy">Abrir herramientas originales</button></section><section id="settings-page" hidden><h2>Ajustes</h2><form id="settings-form">
 <label for="default-folder">Carpeta predeterminada</label><div class="row"><input id="default-folder" required><button type="button" id="settings-browse">Elegir</button></div>
 <label for="theme">Tema</label><select id="theme"><option value="oscuro">Oscuro</option><option value="claro">Claro</option></select>
