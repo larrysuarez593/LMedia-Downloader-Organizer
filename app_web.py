@@ -28,6 +28,7 @@ from services.web_organizer import OrganizadorWeb
 from services.web_metadata import MetadatosWeb
 from services.web_extras import procesar_musica
 from services.web_subtitles import buscar_subtitulos
+from services.organizer_tasks import TareasOrganizador
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -37,6 +38,7 @@ class API:
         self.descargas = DescargasWeb()
         self.organizador = OrganizadorWeb()
         self.metadatos = MetadatosWeb()
+        self.tareas = TareasOrganizador()
         self.ventana = None
 
     def preferencias(self):
@@ -125,6 +127,21 @@ class API:
 
     def cancelar_organizacion(self):
         return self.organizador.cancelar()
+
+    def iniciar_busqueda(self, carpeta, tipo):
+        if tipo in ('pista_genero', 'compositores'):
+            return self.tareas.iniciar(self.metadatos.consultar, carpeta, tipo)
+        if tipo == 'subtitulos':
+            return self.tareas.iniciar(buscar_subtitulos, carpeta)
+        if tipo in ('caratulas', 'fechas', 'letras'):
+            return self.tareas.iniciar(procesar_musica, carpeta, tipo)
+        raise ValueError('Operación inválida.')
+
+    def estado_busqueda(self):
+        return self.tareas.estado()
+
+    def cancelar_busqueda(self):
+        return self.tareas.cancelar()
 
     def buscar_subtitulos(self, carpeta):
         return buscar_subtitulos(carpeta)

@@ -7,7 +7,7 @@ from pathlib import Path
 from services.ytdlp_service import YTDLP_CMD, _FLAGS_SIN_VENTANA, ytdlp_extraer_info
 
 
-def buscar_subtitulos(carpeta):
+def buscar_subtitulos(carpeta, cancelar=None, progreso=None):
     if not carpeta:
         raise ValueError('Selecciona una carpeta.')
     base = Path(carpeta).expanduser().resolve()
@@ -16,7 +16,12 @@ def buscar_subtitulos(carpeta):
     salida = base / 'LMedia_subtitulos'
     salida.mkdir(exist_ok=True)
     hechos, errores = 0, []
-    for video in sorted(base.iterdir()):
+    archivos = sorted(base.iterdir())
+    for indice, video in enumerate(archivos):
+        if cancelar and cancelar.is_set():
+            break
+        if progreso:
+            progreso(indice, len(archivos), video.name)
         if not video.is_file() or video.suffix.lower() not in ('.mp4', '.mkv', '.webm', '.avi', '.mov'):
             continue
         if any(base.glob(video.stem + '*.srt')) or any(salida.glob(video.stem + '*.srt')):

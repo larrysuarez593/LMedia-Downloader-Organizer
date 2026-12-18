@@ -104,43 +104,49 @@ el('history-export').onclick = async () => {
 el('organizer').onclick = () => page('organizer-page');
 el('legacy').onclick = () => api.abrir_organizador();
 el('org-browse').onclick = async () => { const folder = await api.elegir_carpeta(); if (folder) el('org-folder').value = folder; };
+let currentTask = false;
+let wasOrganizing = false;
+function showProposals(proposals) {
+  el('metadata-list').replaceChildren(...proposals.map(p => {
+    const label = document.createElement('label');
+    const box = document.createElement('input'); box.type = 'checkbox'; box.value = p.id; box.checked = true;
+    label.append(box, document.createTextNode(` ${p.archivo} · ${JSON.stringify(p.cambios)}`));
+    return label;
+  }));
+  el('metadata-panel').hidden = false;
+}
 el('organizer-form').onsubmit = async event => {
   event.preventDefault();
   try {
     const phase = el('org-phase').value;
     el('metadata-panel').hidden = true;
-    if (phase === 'subtitulos') {
-      el('org-message').textContent = 'Buscando subtítulos…';
-      const result = await api.buscar_subtitulos(el('org-folder').value);
-      el('org-message').textContent = `Subtítulos: ${result.hechos}. ${result.carpeta} · ${result.errores.join(' · ')}`;
-    } else if (['caratulas', 'fechas', 'letras'].includes(phase)) {
-      el('org-message').textContent = 'Procesando archivos…';
-      const result = await api.procesar_musica(el('org-folder').value, phase);
-      el('org-message').textContent = `Procesados: ${result.hechos}. ${result.carpeta} · ${result.errores.join(' · ')}`;
-    } else if (['pista_genero', 'compositores'].includes(phase)) {
-      el('org-message').textContent = 'Consultando MusicBrainz…';
-      const proposals = await api.consultar_metadatos(el('org-folder').value, phase);
-      el('metadata-list').replaceChildren(...proposals.map(p => {
-        const label = document.createElement('label');
-        const box = document.createElement('input'); box.type = 'checkbox'; box.value = p.id; box.checked = true;
-        label.append(box, document.createTextNode(` ${p.archivo} · ${JSON.stringify(p.cambios)}`));
-        return label;
-      }));
-      el('metadata-panel').hidden = false;
-      el('org-message').textContent = `${proposals.length} propuestas encontradas`;
+    if (['pista_genero', 'compositores', 'subtitulos', 'caratulas', 'fechas', 'letras'].includes(phase)) {
+      await api.iniciar_busqueda(el('org-folder').value, phase);
+      currentTask = true;
+      el('org-start').disabled = true; el('org-cancel').disabled = false;
     } else await api.iniciar_organizacion(el('org-folder').value, phase);
-  }
-  catch (error) { el('org-message').textContent = String(error); }
+  } catch (error) { el('org-message').textContent = String(error); }
 };
-el('org-cancel').onclick = () => api.cancelar_organizacion();
+el('org-cancel').onclick = () => currentTask ? api.cancelar_busqueda() : api.cancelar_organizacion();
 setInterval(async () => {
   if (!api) return;
   try {
-    const state = await api.estado_organizacion();
+    const state = currentTask ? await api.estado_busqueda() : await api.estado_organizacion();
     el('org-progress').value = state.progreso;
-    if (state.activo) el('org-message').textContent = state.mensaje;
+    if (state.activo || currentTask || wasOrganizing) el('org-message').textContent = state.mensaje;
     el('org-start').disabled = state.activo;
     el('org-cancel').disabled = !state.activo;
+    if (currentTask && !state.activo) {
+      if (Array.isArray(state.resultado)) {
+        showProposals(state.resultado);
+        el('org-message').textContent = `${state.resultado.length} propuestas encontradas`;
+      } else if (state.resultado) {
+        const r = state.resultado;
+        el('org-message').textContent = `Procesados: ${r.hechos}. ${r.carpeta} · ${r.errores.join(' · ')}`;
+      }
+      currentTask = false;
+    }
+    if (!currentTask) wasOrganizing = state.activo;
   } catch (error) { el('org-message').textContent = String(error); }
 }, 900);
 

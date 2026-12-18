@@ -12,7 +12,7 @@ from mutagen.easyid3 import EasyID3
 from mutagen.id3 import ID3, APIC
 
 
-def procesar_musica(carpeta, operacion):
+def procesar_musica(carpeta, operacion, cancelar=None, progreso=None):
     if not carpeta or operacion not in ('caratulas', 'fechas', 'letras'):
         raise ValueError('Selecciona una carpeta y una operación válida.')
     base = Path(carpeta).expanduser().resolve()
@@ -21,7 +21,12 @@ def procesar_musica(carpeta, operacion):
     salida = base / ('LMedia_' + operacion)
     salida.mkdir(exist_ok=True)
     hechos, errores = 0, []
-    for archivo in sorted(base.glob('*.mp3')):
+    archivos = sorted(base.glob('*.mp3'))
+    for indice, archivo in enumerate(archivos):
+        if cancelar and cancelar.is_set():
+            break
+        if progreso:
+            progreso(indice, len(archivos), archivo.name)
         try:
             tags = EasyID3(archivo)
             artista = tags.get('artist', [''])[0]

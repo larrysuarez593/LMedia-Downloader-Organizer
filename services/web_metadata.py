@@ -14,14 +14,19 @@ class MetadatosWeb:
     def __init__(self):
         self._propuestas = {}
 
-    def consultar(self, carpeta, tipo):
+    def consultar(self, carpeta, tipo, cancelar=None, progreso=None):
         if not carpeta or tipo not in ('pista_genero', 'compositores'):
             raise ValueError('Selecciona una carpeta y una operación válida.')
         base = Path(carpeta).expanduser().resolve()
         if not base.is_dir():
             raise ValueError('La carpeta no existe.')
         propuestas = {}
-        for archivo in sorted(base.glob('*.mp3')):
+        archivos = sorted(base.glob('*.mp3'))
+        for indice, archivo in enumerate(archivos):
+            if cancelar and cancelar.is_set():
+                break
+            if progreso:
+                progreso(indice, len(archivos), archivo.name)
             try:
                 tags = EasyID3(archivo)
                 artista = tags.get('artist', [''])[0]
