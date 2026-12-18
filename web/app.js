@@ -14,14 +14,54 @@ window.addEventListener('pywebviewready', async () => {
       el('message').textContent = s.mensaje;
       el('start').disabled = s.activo;
       el('cancel').disabled = !s.activo;
+      el('pause').disabled = !s.activo;
+      el('pause').textContent = s.pausado ? 'Reanudar' : 'Pausar';
     } catch (error) { el('message').textContent = String(error); }
   }, 700);
 });
+const queue = [];
+function renderQueue() {
+  el('queue').replaceChildren(...queue.map((url, index) => {
+    const item = document.createElement('li'); item.append(document.createTextNode(url + ' '));
+    for (const [label, action] of [['↑', () => { if (index) [queue[index-1], queue[index]] = [queue[index], queue[index-1]]; }],
+      ['↓', () => { if (index + 1 < queue.length) [queue[index+1], queue[index]] = [queue[index], queue[index+1]]; }],
+      ['Quitar', () => queue.splice(index, 1)]]) {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+      button.onclick = () => { action(); renderQueue(); }; item.append(button);
+    }
+    return item;
+  }));
+}
+function addUrl() {
+  const value = el('url').value.trim();
+  if (!value) return;
+  if (!/^https?:\/\//i.test(value)) throw new Error('Introduce un enlace HTTP o HTTPS.');
+  queue.push(value); el('url').value = ''; renderQueue();
+}
+function formats() {
+  const list = el('type').value === 'video' ? ['mp4', 'mkv', 'webm'] : ['mp3', 'm4a', 'wav', 'ogg', 'flac'];
+  el('format').replaceChildren(...list.map(value => { const option = document.createElement('option'); option.value = value; option.textContent = value.toUpperCase(); return option; }));
+  el('quality').disabled = el('type').value !== 'video';
+}
+el('type').onchange = formats; formats();
+el('queue-add').onclick = () => { try { addUrl(); } catch (error) { el('message').textContent = String(error); } };
+el('playlist').onclick = async () => {
+  try { const urls = await api.expandir_playlist(el('url').value.trim()); queue.push(...urls.filter(Boolean)); el('url').value = ''; renderQueue(); }
+  catch (error) { el('message').textContent = String(error); }
+};
 el('download-form').addEventListener('submit', async event => {
   event.preventDefault();
-  try { await api.iniciar(el('url').value, el('type').value, el('folder').value); }
-  catch (error) { el('message').textContent = String(error); }
+  try {
+    addUrl();
+    const clip = el('clip').checked;
+    await api.iniciar([...queue], el('folder').value, {tipo: el('type').value, formato: el('format').value,
+      altura: el('quality').value, limite: Number(el('speed').value), subtitulos: el('subs').checked,
+      idiomas: el('languages').value, miniatura: el('thumbnail').checked,
+      inicio: clip ? el('clip-start').value : '', fin: clip ? el('clip-end').value : ''});
+    queue.length = 0; renderQueue();
+  } catch (error) { el('message').textContent = String(error); }
 });
+el('pause').onclick = async () => { try { await api.pausar(); } catch (error) { el('message').textContent = String(error); } };
 el('browse').onclick = async () => { const folder = await api.elegir_carpeta(); if (folder) el('folder').value = folder; };
 el('cancel').onclick = () => api.cancelar();
 function page(id) { for (const name of ['download-page', 'history-page', 'organizer-page', 'settings-page']) el(name).hidden = name !== id; }

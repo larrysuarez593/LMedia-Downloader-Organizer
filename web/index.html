@@ -4,10 +4,18 @@
 <body>
 <aside><h1>LMedia</h1><p>Downloader Organizer</p><nav><button id="downloads">Descargas</button><button id="history">Historial</button><button id="organizer">Organizador</button><button id="settings">Ajustes</button></nav></aside>
 <main><section id="download-page"><h2>Descargas</h2><p>Descarga video o audio desde un enlace.</p>
-<form id="download-form"><label for="url">Enlace</label><input id="url" type="url" placeholder="https://" required>
-<label for="type">Formato</label><select id="type"><option value="video">Video</option><option value="audio">Audio MP3</option></select>
+<form id="download-form"><label for="url">Enlace</label><input id="url" type="url" placeholder="https://">
+<div class="row"><button type="button" id="queue-add">Agregar a la cola</button><button type="button" id="playlist">Expandir lista</button></div>
+<ul id="queue"></ul>
+<label for="type">Tipo</label><select id="type"><option value="video">Video</option><option value="audio">Audio</option></select>
+<label for="format">Formato</label><select id="format"></select>
+<label for="quality">Calidad de video</label><select id="quality"><option value="">Automática</option><option>2160</option><option>1440</option><option>1080</option><option>720</option></select>
+<label for="speed">Límite de velocidad</label><select id="speed"><option value="0">Sin límite</option><option value="512000">512 KB/s</option><option value="1048576">1 MB/s</option><option value="2097152">2 MB/s</option><option value="5242880">5 MB/s</option><option value="10485760">10 MB/s</option></select>
+<label><input type="checkbox" id="subs"> Descargar subtítulos SRT</label><label for="languages">Idiomas de subtítulos</label><input id="languages" value="es,en">
+<label><input type="checkbox" id="thumbnail"> Guardar miniatura</label>
+<label><input type="checkbox" id="clip"> Recortar clip</label><div class="row"><input id="clip-start" placeholder="00:00"><input id="clip-end" placeholder="00:30"></div>
 <label for="folder">Carpeta de destino</label><div class="row"><input id="folder" required><button type="button" id="browse">Elegir</button></div>
-<div class="row"><button type="submit" id="start">Descargar</button><button type="button" id="cancel" disabled>Cancelar</button></div></form>
+<div class="row"><button type="submit" id="start">Descargar cola</button><button type="button" id="pause" disabled>Pausar</button><button type="button" id="cancel" disabled>Cancelar</button></div></form>
 <div class="status"><strong>Progreso</strong><progress id="progress" max="100" value="0"></progress><p id="message" role="status">Listo</p></div></section>
 <section id="history-page" hidden><h2>Historial</h2><ul id="records"></ul></section><section id="organizer-page" hidden><h2>Organizador</h2><p>Los resultados se guardan en una subcarpeta de destino.</p>
 <form id="organizer-form"><label for="org-folder">Carpeta de medios</label><div class="row"><input id="org-folder" required><button type="button" id="org-browse">Elegir</button></div>

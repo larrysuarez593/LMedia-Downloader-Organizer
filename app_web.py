@@ -63,8 +63,14 @@ class API:
         resultado = self.ventana.create_file_dialog(webview.FOLDER_DIALOG)
         return resultado[0] if resultado else None
 
-    def iniciar(self, url, tipo, carpeta):
-        return self.descargas.iniciar(url, tipo, carpeta)
+    def iniciar(self, urls, carpeta, opciones):
+        return self.descargas.iniciar_cola(urls, carpeta, opciones)
+
+    def pausar(self):
+        return self.descargas.pausar()
+
+    def expandir_playlist(self, url):
+        return self.descargas.expandir_playlist(url)
 
     def estado(self):
         return self.descargas.estado()
