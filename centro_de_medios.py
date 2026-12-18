@@ -14,6 +14,7 @@ import csv
 import warnings
 import ctypes
 import datetime
+from config.preferences import cargar_preferencias, guardar_preferencias
 from config.paths import CARPETA_VIDEOS, ARCHIVO_HISTORIAL, ARCHIVO_CONFIG, ARCHIVO_LOG
 from platform_support import detectar_modo_windows, abrir_con_aplicacion_sistema, ruta_recurso
 from services.ytdlp_service import (
@@ -269,8 +270,7 @@ class DescargadorApp:
         if not os.path.exists(ARCHIVO_CONFIG):
             return
         try:
-            with open(ARCHIVO_CONFIG, "r", encoding="utf-8") as archivo:
-                cfg = json.load(archivo)
+            cfg = cargar_preferencias()
             self.carpeta_destino = cfg.get("carpeta_destino", self.carpeta_destino)
             self.tema_actual = cfg.get("tema_actual", self.tema_actual)
             self.idioma_actual = cfg.get("idioma_actual", self.idioma_actual)
@@ -292,8 +292,7 @@ class DescargadorApp:
                 "formato": self.combo_formato_ajustes.get() if hasattr(self, "combo_formato_ajustes") else getattr(self, "_formato_guardado", None),
                 "velocidad": self.combo_velocidad.get() if hasattr(self, "combo_velocidad") else getattr(self, "_velocidad_guardada", None),
             }
-            with open(ARCHIVO_CONFIG, "w", encoding="utf-8") as archivo:
-                json.dump(cfg, archivo, ensure_ascii=False, indent=2)
+            guardar_preferencias(cfg)
         except Exception:
             pass
 
