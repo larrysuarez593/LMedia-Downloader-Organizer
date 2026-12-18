@@ -9,7 +9,8 @@ import sys
 # --------------------------------------------------------------------------
 
 # Usa yt-dlp del mismo entorno Python en ambos sistemas.
-YTDLP_CMD = [sys.executable, "-m", "yt_dlp"]
+YTDLP_CMD = ([sys.executable, "--yt-dlp"] if getattr(sys, "frozen", False)
+             else [sys.executable, "-m", "yt_dlp"])
 
 _FLAGS_SIN_VENTANA = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 

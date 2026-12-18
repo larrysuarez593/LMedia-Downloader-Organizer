@@ -29,3 +29,9 @@ Ejecuta `Iniciar-CentroDeMedios-Windows.bat`. El primer inicio crea un entorno v
 ## Autor
 
 Larry Suárez
+
+## Crear una distribución
+
+En Windows o Linux, instala `requirements-build.txt` y ejecuta `python build_app.py`. PyInstaller genera la carpeta `dist/LMedia/`. Distribuye la carpeta completa junto al ejecutable. Cada sistema requiere su propia compilación. En Linux se necesita un motor gráfico compatible con pywebview en el equipo de destino.
+
+El flujo **Build desktop distributions** de GitHub Actions permite solicitar compilaciones para ambos sistemas desde la pestaña Actions. Los archivos resultantes se descargan como artefactos de la ejecución.

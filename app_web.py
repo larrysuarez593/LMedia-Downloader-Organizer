@@ -3,6 +3,18 @@
 import os
 import subprocess
 import sys
+import runpy
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--yt-dlp":
+    del sys.argv[1]
+    runpy.run_module("yt_dlp", run_name="__main__")
+    sys.exit()
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "--legacy":
+    import centro_de_medios
+    app = centro_de_medios.DescargadorApp(None)
+    app.root.mainloop()
+    sys.exit()
 
 import webview
 
@@ -72,7 +84,9 @@ class API:
         return self.organizador.cancelar()
 
     def abrir_organizador(self):
-        subprocess.Popen([sys.executable, os.path.join(BASE, "centro_de_medios.py")])
+        comando = ([sys.executable, "--legacy"] if getattr(sys, "frozen", False)
+                   else [sys.executable, os.path.join(BASE, "centro_de_medios.py")])
+        subprocess.Popen(comando)
 
 
 if __name__ == "__main__":
