@@ -4,12 +4,12 @@ Aplicación de escritorio para descargar y organizar medios, desarrollada por La
 
 ## Estado
 
-La versión actual usa Tkinter. La interfaz web con HTML, CSS y JavaScript está planificada y aún no forma parte de esta versión.
+La ventana web ofrece descargas e historial. El botón «Abrir organizador» abre la aplicación original de Tkinter para acceder al organizador y sus ajustes.
 
 ## Requisitos
 
 - Python 3.10 o posterior.
-- Linux: `python3-venv`, `python3-tk` y `ffmpeg`.
+- Linux: `python3-venv`, `python3-tk`, `ffmpeg` y un motor gráfico compatible con pywebview, como GTK con WebKitGTK.
 - Windows: Python 3 instalado y disponible en PATH.
 
 ## Inicio rápido

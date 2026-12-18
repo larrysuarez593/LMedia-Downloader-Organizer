@@ -19,4 +19,5 @@ if [ ! -d .venv ]; then
     .venv/bin/python -m pip install -r requirements.txt
 fi
 
-exec .venv/bin/python centro_de_medios.py
+.venv/bin/python -m pip install -r requirements.txt
+exec .venv/bin/python app_web.py

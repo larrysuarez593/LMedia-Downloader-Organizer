@@ -22,3 +22,6 @@ Notas
 - Se necesita conexión a Internet durante la primera instalación.
 - yt-dlp se ejecuta desde el entorno local de la aplicación.
 - En Linux la aplicación ajusta la fecha de modificación del archivo; Windows permite ajustar también la fecha de creación.
+
+Interfaz web
+La ventana inicial permite descargar y consultar el historial. Usa «Abrir organizador» para acceder a las herramientas de la interfaz original. En Linux instala también GTK y WebKitGTK compatibles con pywebview.

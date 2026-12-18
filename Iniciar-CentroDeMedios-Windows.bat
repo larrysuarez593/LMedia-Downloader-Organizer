@@ -18,7 +18,9 @@ if not exist .venv\Scripts\python.exe (
     if errorlevel 1 goto error
 )
 
-.venv\Scripts\python.exe centro_de_medios.py
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+if errorlevel 1 goto error
+.venv\Scripts\python.exe app_web.py
 if errorlevel 1 pause
 exit /b
 
