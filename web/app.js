@@ -66,10 +66,33 @@ el('browse').onclick = async () => { const folder = await api.elegir_carpeta(); 
 el('cancel').onclick = () => api.cancelar();
 function page(id) { for (const name of ['download-page', 'history-page', 'organizer-page', 'settings-page']) el(name).hidden = name !== id; }
 el('downloads').onclick = () => page('download-page');
-el('history').onclick = async () => {
-  const records = await api.historial();
-  el('records').replaceChildren(...records.map(r => { const li = document.createElement('li'); li.textContent = `${r.fecha || ''} · ${r.tipo || ''} · ${r.titulo || ''}`; return li; }));
-  page('history-page');
+let historyRecords = [];
+function renderHistory() {
+  const query = el('history-search').value.toLowerCase();
+  const rows = historyRecords.filter(r => `${r.titulo || ''} ${r.tipo || ''}`.toLowerCase().includes(query));
+  el('records').replaceChildren(...rows.map(r => {
+    const li = document.createElement('li');
+    li.append(document.createTextNode(`${r.fecha || ''} · ${r.tipo || ''} · ${r.titulo || ''} `));
+    for (const [name, action] of [['Abrir', () => api.abrir_historial(r.id)],
+      ['Carpeta', () => api.abrir_historial(r.id, true)], ['Quitar', async () => {
+        if (confirm('¿Quitar este registro del historial?')) { await api.quitar_historial(r.id); await loadHistory(); }
+      }]]) {
+      const button = document.createElement('button'); button.textContent = name;
+      button.onclick = async () => { try { await action(); } catch (error) { el('history-message').textContent = String(error); } };
+      li.append(button);
+    }
+    return li;
+  }));
+}
+async function loadHistory() { historyRecords = await api.historial(); renderHistory(); }
+el('history').onclick = async () => { page('history-page'); await loadHistory(); };
+el('history-search').oninput = renderHistory;
+el('history-import').onclick = async () => {
+  try { const count = await api.importar_historial(); await loadHistory(); el('history-message').textContent = `Importados: ${count}`; }
+  catch (error) { el('history-message').textContent = String(error); }
+};
+el('history-export').onclick = async () => {
+  try { await api.exportar_historial(); } catch (error) { el('history-message').textContent = String(error); }
 };
 el('organizer').onclick = () => page('organizer-page');
 el('legacy').onclick = () => api.abrir_organizador();

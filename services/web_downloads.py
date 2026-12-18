@@ -2,6 +2,8 @@
 
 import os
 import threading
+import tempfile
+from pathlib import Path
 import time
 import uuid
 from urllib.parse import urlparse
@@ -127,15 +129,19 @@ class DescargasWeb:
                 def pid_actual(pid):
                     with self._lock:
                         self._pid = pid
-                ytdlp_descargar(url, selector, os.path.join(carpeta, '%(title)s.%(ext)s'), progreso,
-                                self._cancelar, ffmpeg_location=imageio_ffmpeg.get_ffmpeg_exe(),
-                                ratelimit=opciones.get('limite') or None, args_extra=extras, on_pid=pid_actual)
+                with tempfile.TemporaryDirectory() as temporal:
+                    lista = Path(temporal) / 'archivos.txt'
+                    extras += ['--no-simulate', '--print-to-file', 'after_move:filepath', str(lista)]
+                    ytdlp_descargar(url, selector, os.path.join(carpeta, '%(title)s.%(ext)s'), progreso,
+                                    self._cancelar, ffmpeg_location=imageio_ffmpeg.get_ffmpeg_exe(),
+                                    ratelimit=opciones.get('limite') or None, args_extra=extras, on_pid=pid_actual)
+                    ruta = lista.read_text(encoding='utf-8').splitlines()[-1] if lista.exists() and lista.stat().st_size else ''
                 try:
                     historial = cargar_historial()
                 except FileNotFoundError:
                     historial = []
                 historial.insert(0, {'id': uuid.uuid4().hex, 'tipo': tipo.upper(), 'titulo': titulo,
-                                     'fecha': time.strftime('%Y-%m-%d'), 'url': url})
+                                     'fecha': time.strftime('%Y-%m-%d'), 'url': url, 'ruta': ruta, 'carpeta': carpeta})
                 guardar_historial(historial[:200])
             except Exception as error:
                 errores.append(f'{url}: {error}')

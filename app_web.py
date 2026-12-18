@@ -21,6 +21,8 @@ import webview
 from config.paths import CARPETA_VIDEOS
 from config.preferences import cargar_preferencias, guardar_preferencias
 from services.history_store import cargar_historial
+from services import history_actions
+from platform_support import abrir_con_aplicacion_sistema
 from services.web_downloads import DescargasWeb
 from services.web_organizer import OrganizadorWeb
 from services.web_metadata import MetadatosWeb
@@ -79,10 +81,30 @@ class API:
         return self.descargas.cancelar()
 
     def historial(self):
-        try:
-            return cargar_historial()
-        except FileNotFoundError:
-            return []
+        return history_actions.registros_actuales()
+
+    def quitar_historial(self, identificador):
+        history_actions.eliminar_registro(identificador)
+
+    def exportar_historial(self):
+        ruta = self.ventana.create_file_dialog(webview.SAVE_DIALOG, save_filename="historial.json",
+                                               file_types=("JSON (*.json)", "CSV (*.csv)"))
+        if ruta:
+            history_actions.exportar(ruta[0] if isinstance(ruta, (tuple, list)) else ruta)
+
+    def importar_historial(self):
+        rutas = self.ventana.create_file_dialog(webview.OPEN_DIALOG, allow_multiple=False,
+                                                file_types=("Historial (*.json;*.csv)",))
+        return history_actions.importar(rutas[0]) if rutas else 0
+
+    def abrir_historial(self, identificador, carpeta=False):
+        registro = next((r for r in self.historial() if r.get('id') == identificador), None)
+        if not registro:
+            raise ValueError('Registro no encontrado.')
+        ruta = registro.get('carpeta') if carpeta else registro.get('ruta')
+        if not ruta or not os.path.exists(ruta):
+            raise ValueError('La ubicación de este archivo no está disponible.')
+        abrir_con_aplicacion_sistema(ruta)
 
     def iniciar_organizacion(self, carpeta, fase):
         return self.organizador.iniciar(carpeta, fase)
