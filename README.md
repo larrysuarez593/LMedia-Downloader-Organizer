@@ -35,9 +35,3 @@ Larry Suárez
 En Windows o Linux, instala `requirements-build.txt` y ejecuta `python build_app.py`. PyInstaller genera la carpeta `dist/LMedia/`. Distribuye la carpeta completa junto al ejecutable. Cada sistema requiere su propia compilación. En Linux se necesita un motor gráfico compatible con pywebview en el equipo de destino.
 
 El flujo **Build desktop distributions** de GitHub Actions permite solicitar compilaciones para ambos sistemas desde la pestaña Actions. Los archivos resultantes se descargan como artefactos de la ejecución.
-
-### Paquetes de distribución
-
-En Linux, después de ejecutar `python build_app.py`, ejecuta `python package_linux.py --version 1.0.0`. Se necesitan `dpkg` y `dpkg-deb`. Los paquetes `.deb` y `.tar.gz` se guardan en `dist/packages/`. El paquete Debian instala la aplicación en `/opt/LMedia` y añade una entrada al menú.
-
-En Windows, distribuye la carpeta `dist/LMedia/` completa. El flujo de GitHub Actions la comprime en ZIP. Los paquetes requieren los componentes gráficos de pywebview disponibles en el sistema.
