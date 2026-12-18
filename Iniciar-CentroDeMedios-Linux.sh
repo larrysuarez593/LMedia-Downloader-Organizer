@@ -20,4 +20,8 @@ if [ ! -d .venv ]; then
 fi
 
 .venv/bin/python -m pip install -r requirements.txt
+# GTK y WebKitGTK se instalan con el Python del sistema en Debian y Ubuntu.
+if [ -d /usr/lib/python3/dist-packages ]; then
+    export PYTHONPATH="/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
+fi
 exec .venv/bin/python app_web.py

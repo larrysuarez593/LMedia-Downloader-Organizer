@@ -14,6 +14,8 @@ window.addEventListener('pywebviewready', async () => {
   el('format').value = prefs.formato_web;
   el('settings-speed').value = el('speed').value = String(prefs.velocidad_web);
   applyLanguage(prefs.idioma_actual);
+  const info = await api.informacion();
+  el('version-info').textContent = `LMedia ${info.version} · yt-dlp ${info.ytdlp}`;
   setInterval(async () => {
     try {
       const s = await api.estado();
@@ -81,7 +83,9 @@ function renderHistory() {
     const li = document.createElement('li');
     li.append(document.createTextNode(`${r.fecha || ''} · ${r.tipo || ''} · ${r.titulo || ''} `));
     for (const [name, action] of [['Abrir', () => api.abrir_historial(r.id)],
-      ['Carpeta', () => api.abrir_historial(r.id, true)], ['Quitar', async () => {
+      ['Carpeta', () => api.abrir_historial(r.id, true)], ['Eliminar archivo', async () => {
+        if (confirm('¿Eliminar permanentemente el archivo y su registro?')) { await api.eliminar_archivo_historial(r.id); await loadHistory(); }
+      }], ['Quitar', async () => {
         if (confirm('¿Quitar este registro del historial?')) { await api.quitar_historial(r.id); await loadHistory(); }
       }]]) {
       const button = document.createElement('button'); button.textContent = name;
@@ -193,3 +197,13 @@ function applyLanguage(language) {
   for (const [node, original] of window.originalTexts) node.textContent = language === 'en' ? (translations[original] || original) : original;
   document.documentElement.lang = language;
 }
+
+el('update-ytdlp').onclick = async () => {
+  el('update-ytdlp').disabled = true;
+  try {
+    el('settings-message').textContent = 'Actualizando yt-dlp…';
+    const version = await api.actualizar_ytdlp();
+    el('settings-message').textContent = `yt-dlp actualizado a ${version}`;
+  } catch (error) { el('settings-message').textContent = String(error); }
+  finally { el('update-ytdlp').disabled = false; }
+};

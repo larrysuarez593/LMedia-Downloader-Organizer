@@ -4,12 +4,12 @@ Aplicación de escritorio para descargar y organizar medios, desarrollada por La
 
 ## Estado
 
-La ventana web ofrece descargas e historial. El botón «Abrir organizador» abre la aplicación original de Tkinter para acceder al organizador y sus ajustes.
+La ventana web incluye descargas, historial, organizador y ajustes. Las herramientas originales de Tkinter siguen disponibles desde el organizador.
 
 ## Requisitos
 
 - Python 3.10 o posterior.
-- Linux: `python3-venv`, `python3-tk`, `ffmpeg` y un motor gráfico compatible con pywebview, como GTK con WebKitGTK.
+- Linux: `python3-venv`, `python3-tk`, `ffmpeg`, `python3-gi`, `gir1.2-gtk-3.0` y `gir1.2-webkit2-4.1` en Ubuntu reciente.
 - Windows: Python 3 instalado y disponible en PATH.
 
 ## Inicio rápido
@@ -17,7 +17,7 @@ La ventana web ofrece descargas e historial. El botón «Abrir organizador» abr
 ### Linux
 
 ```bash
-sudo apt install python3-venv python3-tk ffmpeg
+sudo apt install python3-venv python3-tk ffmpeg python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
 chmod +x Iniciar-CentroDeMedios-Linux.sh
 ./Iniciar-CentroDeMedios-Linux.sh
 ```
