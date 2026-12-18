@@ -45,16 +45,27 @@ class API:
         except FileNotFoundError:
             datos = {}
         return {"carpeta_destino": datos.get("carpeta_destino", CARPETA_VIDEOS),
-                "tema_web": datos.get("tema_web", "oscuro")}
+                "tema_web": datos.get("tema_web", "oscuro"),
+                "idioma_actual": datos.get("idioma_actual", "es"),
+                "idioma_subtitulos": datos.get("idioma_subtitulos", "es,en"),
+                "calidad_web": datos.get("calidad_web", ""),
+                "formato_web": datos.get("formato_web", "mp4"),
+                "velocidad_web": datos.get("velocidad_web", 0)}
 
-    def guardar_ajustes(self, carpeta, tema):
+    def guardar_ajustes(self, carpeta, tema, opciones):
         if not carpeta or tema not in ("oscuro", "claro"):
             raise ValueError("Preferencias inválidas.")
         try:
             datos = cargar_preferencias()
         except FileNotFoundError:
             datos = {}
-        datos.update(carpeta_destino=carpeta, tema_web=tema)
+        if opciones.get('idioma_actual') not in ('es', 'en') or opciones.get('calidad_web') not in ('', '2160', '1440', '1080', '720'):
+            raise ValueError('Preferencias inválidas.')
+        if opciones.get('formato_web') not in ('mp4', 'mkv', 'webm') or opciones.get('velocidad_web') not in (0, 512000, 1048576, 2097152, 5242880, 10485760):
+            raise ValueError('Preferencias inválidas.')
+        if opciones.get('idioma_subtitulos') not in ('es,en', 'es', 'en', 'es,pt', 'en,es'):
+            raise ValueError('Idioma de subtítulos inválido.')
+        datos.update(carpeta_destino=carpeta, tema_web=tema, **opciones)
         guardar_preferencias(datos)
         return self.preferencias()
 

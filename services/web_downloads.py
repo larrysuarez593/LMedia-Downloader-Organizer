@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 
 import imageio_ffmpeg
 import psutil
+import syncedlyrics
 
 from config.paths import CARPETA_VIDEOS
 from services.history_store import cargar_historial, guardar_historial
@@ -136,6 +137,14 @@ class DescargasWeb:
                                     self._cancelar, ffmpeg_location=imageio_ffmpeg.get_ffmpeg_exe(),
                                     ratelimit=opciones.get('limite') or None, args_extra=extras, on_pid=pid_actual)
                     ruta = lista.read_text(encoding='utf-8').splitlines()[-1] if lista.exists() and lista.stat().st_size else ''
+                if tipo == 'audio' and opciones.get('letras') and ruta:
+                    try:
+                        letra = syncedlyrics.search(f"{info.get('artist') or info.get('uploader') or ''} {titulo}")
+                        if letra:
+                            with Path(ruta).with_suffix('.lrc').open('x', encoding='utf-8') as archivo:
+                                archivo.write(letra)
+                    except (OSError, RuntimeError):
+                        pass
                 try:
                     historial = cargar_historial()
                 except FileNotFoundError:

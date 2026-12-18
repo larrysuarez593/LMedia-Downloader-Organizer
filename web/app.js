@@ -7,6 +7,13 @@ window.addEventListener('pywebviewready', async () => {
   el('default-folder').value = prefs.carpeta_destino;
   el('theme').value = prefs.tema_web;
   document.documentElement.dataset.theme = prefs.tema_web;
+  el('settings-language').value = prefs.idioma_actual;
+  el('settings-subs').value = el('languages').value = prefs.idioma_subtitulos;
+  el('settings-quality').value = el('quality').value = prefs.calidad_web;
+  el('settings-format').value = prefs.formato_web;
+  el('format').value = prefs.formato_web;
+  el('settings-speed').value = el('speed').value = String(prefs.velocidad_web);
+  applyLanguage(prefs.idioma_actual);
   setInterval(async () => {
     try {
       const s = await api.estado();
@@ -56,7 +63,7 @@ el('download-form').addEventListener('submit', async event => {
     const clip = el('clip').checked;
     await api.iniciar([...queue], el('folder').value, {tipo: el('type').value, formato: el('format').value,
       altura: el('quality').value, limite: Number(el('speed').value), subtitulos: el('subs').checked,
-      idiomas: el('languages').value, miniatura: el('thumbnail').checked,
+      idiomas: el('languages').value, miniatura: el('thumbnail').checked, letras: el('lyrics').checked,
       inicio: clip ? el('clip-start').value : '', fin: clip ? el('clip-end').value : ''});
     queue.length = 0; renderQueue();
   } catch (error) { el('message').textContent = String(error); }
@@ -142,9 +149,16 @@ el('settings-browse').onclick = async () => { const folder = await api.elegir_ca
 el('settings-form').onsubmit = async event => {
   event.preventDefault();
   try {
-    const prefs = await api.guardar_ajustes(el('default-folder').value, el('theme').value);
+    const prefs = await api.guardar_ajustes(el('default-folder').value, el('theme').value, {
+      idioma_actual: el('settings-language').value, idioma_subtitulos: el('settings-subs').value,
+      calidad_web: el('settings-quality').value, formato_web: el('settings-format').value,
+      velocidad_web: Number(el('settings-speed').value)
+    });
     el('folder').value = prefs.carpeta_destino;
     document.documentElement.dataset.theme = prefs.tema_web;
+    el('quality').value = prefs.calidad_web; el('format').value = prefs.formato_web;
+    el('speed').value = String(prefs.velocidad_web); el('languages').value = prefs.idioma_subtitulos;
+    applyLanguage(prefs.idioma_actual);
     el('settings-message').textContent = 'Preferencias guardadas';
   } catch (error) { el('settings-message').textContent = String(error); }
 };
@@ -157,3 +171,19 @@ el('metadata-save').onclick = async () => {
     el('org-message').textContent = `Copias guardadas: ${result.guardados}. ${result.errores.join(' · ')}`;
   } catch (error) { el('org-message').textContent = String(error); }
 };
+
+function applyLanguage(language) {
+  const translations = {'Descargas':'Downloads','Historial':'History','Organizador':'Organizer','Ajustes':'Settings',
+    'Enlace':'Link','Tipo':'Type','Formato':'Format','Calidad de video':'Video quality','Límite de velocidad':'Speed limit',
+    'Carpeta de destino':'Destination folder','Elegir':'Browse','Cancelar':'Cancel','Pausar':'Pause','Descargar cola':'Download queue',
+    'Agregar a la cola':'Add to queue','Expandir lista':'Expand playlist','Carpeta predeterminada':'Default folder','Guardar':'Save',
+    'Idioma de interfaz':'Interface language','Idioma de subtítulos':'Subtitle language','Calidad de video':'Video quality',
+    'Formato de video':'Video format','Velocidad':'Speed','Buscar':'Search','Importar':'Import','Exportar':'Export',
+    'Carpeta de medios':'Media folder','Operación':'Operation','Iniciar':'Start','Tema':'Theme'};
+  if (!window.originalTexts) {
+    window.originalTexts = [...document.querySelectorAll('button, h2, label')].filter(node => node.childElementCount === 0)
+      .map(node => [node, node.textContent.trim()]);
+  }
+  for (const [node, original] of window.originalTexts) node.textContent = language === 'en' ? (translations[original] || original) : original;
+  document.documentElement.lang = language;
+}
