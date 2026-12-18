@@ -24,6 +24,7 @@ from services.history_store import cargar_historial
 from services.web_downloads import DescargasWeb
 from services.web_organizer import OrganizadorWeb
 from services.web_metadata import MetadatosWeb
+from services.web_extras import procesar_musica
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -84,6 +85,9 @@ class API:
 
     def cancelar_organizacion(self):
         return self.organizador.cancelar()
+
+    def procesar_musica(self, carpeta, operacion):
+        return procesar_musica(carpeta, operacion)
 
     def consultar_metadatos(self, carpeta, tipo):
         return self.metadatos.consultar(carpeta, tipo)

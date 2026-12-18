@@ -39,7 +39,11 @@ el('organizer-form').onsubmit = async event => {
   try {
     const phase = el('org-phase').value;
     el('metadata-panel').hidden = true;
-    if (['pista_genero', 'compositores'].includes(phase)) {
+    if (['caratulas', 'fechas', 'letras'].includes(phase)) {
+      el('org-message').textContent = 'Procesando archivos…';
+      const result = await api.procesar_musica(el('org-folder').value, phase);
+      el('org-message').textContent = `Procesados: ${result.hechos}. ${result.carpeta} · ${result.errores.join(' · ')}`;
+    } else if (['pista_genero', 'compositores'].includes(phase)) {
       el('org-message').textContent = 'Consultando MusicBrainz…';
       const proposals = await api.consultar_metadatos(el('org-folder').value, phase);
       el('metadata-list').replaceChildren(...proposals.map(p => {
