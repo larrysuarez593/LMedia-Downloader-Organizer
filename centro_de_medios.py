@@ -14,6 +14,7 @@ import csv
 import warnings
 import ctypes
 import datetime
+from config.paths import CARPETA_VIDEOS, ARCHIVO_HISTORIAL, ARCHIVO_CONFIG, ARCHIVO_LOG
 from platform_support import detectar_modo_windows, abrir_con_aplicacion_sistema, ruta_recurso
 from services.ytdlp_service import (
     YTDLP_CMD, _FLAGS_SIN_VENTANA, ytdlp_version, ytdlp_extraer_info, ytdlp_descargar,
@@ -74,11 +75,6 @@ socket.setdefaulttimeout(15)
 EXTENSIONES_CONVERTIBLES = ('.mp4', '.mkv', '.webm', '.avi', '.mov')
 CODECS_AUDIO_COMPATIBLES = {'aac', 'mp3'}
 EXTENSIONES_AUDIO_CONVERTIBLES = ('.wav', '.ogg', '.m4a', '.flac', '.aac', '.wma', '.opus')
-
-CARPETA_VIDEOS = os.path.join(os.path.expanduser("~"), "Videos")
-ARCHIVO_HISTORIAL = os.path.join(os.path.expanduser("~"), ".lmedia_downloaders_historial.json")
-ARCHIVO_CONFIG = os.path.join(os.path.expanduser("~"), ".lmedia_downloaders_config.json")
-ARCHIVO_LOG = os.path.join(os.path.expanduser("~"), ".lmedia_downloaders.log")
 
 TEMAS = {
     "Oscuro": {
