@@ -10,3 +10,5 @@ tkinterdnd2
 pystray
 psutil
 yt-dlp
+
+pywebview
